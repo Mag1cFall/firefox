@@ -312,3 +312,21 @@ bool wasm::CodeCachingAvailable(JSContext* cx) {
   return StreamingCompilationAvailable(cx) && IonAvailable(cx);
 #endif
 }
+
+bool js::wasm::IonPlatformSupport() { return false; }
+
+bool js::wasm::IonCompileFunctions(const CodeMetadata& codeMeta,
+                                   const CodeTailMetadata* codeTailMeta,
+                                   const CompilerEnvironment& compilerEnv,
+                                   LifoAlloc& lifo,
+                                   const FuncCompileInputVector& inputs,
+                                   CompiledCode* code, UniqueChars* error) {
+  return false;
+}
+
+bool js::wasm::IonDumpFunction(const CompilerEnvironment& compilerEnv,
+                               const CodeMetadata& codeMeta,
+                               const FuncCompileInput& func,
+                               GenericPrinter& out, UniqueChars* error) {
+  return false;
+}
