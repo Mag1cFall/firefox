@@ -14,6 +14,3 @@
  */
 
 extern crate jsrust_shared;
-extern crate wast;
-
-mod wasm;
