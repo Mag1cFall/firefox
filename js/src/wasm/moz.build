@@ -34,7 +34,6 @@ UNIFIED_SOURCES += [
     "WasmGenerator.cpp",
     "WasmInitExpr.cpp",
     "WasmInstance.cpp",
-    "WasmIonCompile.cpp",
     "WasmJS.cpp",
     "WasmLog.cpp",
     "WasmMemory.cpp",
@@ -70,3 +69,6 @@ GeneratedFile(
 # in FUZZING modes.
 if CONFIG["FUZZING_INTERFACES"] or CONFIG["FUZZING_JS_FUZZILLI"]:
     include("/tools/fuzzing/libfuzzer-config.mozbuild")
+
+if CONFIG["CC_TYPE"] in ("clang", "gcc"):
+    CXXFLAGS += ["-Oz"]

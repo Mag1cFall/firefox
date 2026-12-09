@@ -7767,6 +7767,9 @@ static JitCode* GetOrCreateRegExpStub(JSContext* cx, InlinableNative native) {
     cx->recoverFromResourceExhaustion();
     return nullptr;
   }
+  if (!GlobalObject::shouldCacheArrayShape(cx, cx->global())) {
+    return nullptr;
+  }
   JitZone::StubKind kind;
   switch (native) {
     case InlinableNative::IntrinsicRegExpBuiltinExecForTest:

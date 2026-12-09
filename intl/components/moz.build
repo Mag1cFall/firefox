@@ -84,3 +84,6 @@ if not CONFIG["MOZ_SYSTEM_ICU"]:
 DEFINES["MOZ_HAS_MOZGLUE"] = True
 
 Library("intlcomponents")
+
+if CONFIG["CC_TYPE"] in ("clang", "gcc"):
+    CXXFLAGS += ["-Oz"]

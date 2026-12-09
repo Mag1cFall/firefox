@@ -102,3 +102,6 @@ if CONFIG["FUZZING_JS_FUZZILLI"]:
 LICENSED_UNDER += [
     "v8",
 ]
+
+if CONFIG["CC_TYPE"] in ("clang", "gcc"):
+    CXXFLAGS += ["-Oz"]
