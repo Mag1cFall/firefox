@@ -461,6 +461,11 @@ class RegExpRealm {
   explicit RegExpRealm();
 
   void trace(JSTracer* trc);
+  void clearMatchResultShapes() {
+    for (auto& shape : matchResultShapes_) {
+      shape = nullptr;
+    }
+  }
 
   static const size_t MatchResultObjectIndexSlot = 0;
   static const size_t MatchResultObjectInputSlot = 1;

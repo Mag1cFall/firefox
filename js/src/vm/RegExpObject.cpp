@@ -1052,8 +1052,10 @@ SharedShape* RegExpRealm::createMatchResultShape(JSContext* cx,
     }
     MOZ_ASSERT(templateObject->getLastProperty().slot() == IndicesGroupsSlot);
 
-    matchResultShapes_[kind].set(templateObject->sharedShape());
-    return matchResultShapes_[kind];
+    if (GlobalObject::shouldCacheArrayShape(cx, cx->global())) {
+      matchResultShapes_[kind].set(templateObject->sharedShape());
+    }
+    return templateObject->sharedShape();
   }
 
   /* Set dummy index property */
@@ -1099,9 +1101,11 @@ SharedShape* RegExpRealm::createMatchResultShape(JSContext* cx,
   }
 #endif
 
-  matchResultShapes_[kind].set(templateObject->sharedShape());
+  if (GlobalObject::shouldCacheArrayShape(cx, cx->global())) {
+    matchResultShapes_[kind].set(templateObject->sharedShape());
+  }
 
-  return matchResultShapes_[kind];
+  return templateObject->sharedShape();
 }
 
 void RegExpRealm::trace(JSTracer* trc) {

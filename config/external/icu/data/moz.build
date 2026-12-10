@@ -25,8 +25,18 @@ data_dir = {
 endianness = CONFIG["TARGET_ENDIANNESS"] or "little"
 DEFINES["ICU_DATA_FILE"] = '"%s/%s"' % (data_dir[endianness], data_file[endianness])
 DEFINES["ICU_DATA_SYMBOL"] = "%sicudt%s_dat" % (prefix, CONFIG["MOZ_ICU_VERSION"])
+DEFINES["ICU_DATA_XZ_SYMBOL"] = "%sicudt%s_xz_dat" % (prefix, CONFIG["MOZ_ICU_VERSION"])
+DEFINES["ICU_DATA_XZ_SIZE_SYMBOL"] = "%sicudt%s_xz_size" % (prefix, CONFIG["MOZ_ICU_VERSION"])
+DEFINES["ICU_DATA_RAW_SIZE_SYMBOL"] = "%sicudt%s_raw_size" % (prefix, CONFIG["MOZ_ICU_VERSION"])
+DEFINES["XZ_DEC_SINGLE"] = True
+LOCAL_INCLUDES += ["/modules/xz-embedded/src"]
+AllowCompilerWarnings()
 SOURCES += [
     "!icu_data_hashed.S",
+    "/modules/xz-embedded/src/xz_crc32.c",
+    "/modules/xz-embedded/src/xz_dec_lzma2.c",
+    "/modules/xz-embedded/src/xz_dec_stream.c",
+    "icudata_xz.cpp",
 ]
 
 GeneratedFile(

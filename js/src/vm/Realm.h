@@ -739,7 +739,7 @@ class JS::Realm : public JS::shadow::Realm {
 
   // True if this realm's global is a debuggee of some Debugger
   // object.
-  bool isDebuggee() const { return !!(debugModeBits_ & IsDebuggee); }
+  bool isDebuggee() const { return false; }
 
   void setIsDebuggee();
   void unsetIsDebuggee();
@@ -771,15 +771,12 @@ class JS::Realm : public JS::shadow::Realm {
   DebuggerVector& getDebuggers(const JS::AutoRequireNoGC& nogc) {
     return debuggers_;
   };
-  bool hasDebuggers() const { return !debuggers_.empty(); }
+  bool hasDebuggers() const { return false; }
 
   // True if this compartment's global is a debuggee of some Debugger
   // object with a live hook that observes all execution; e.g.,
   // onEnterFrame.
-  bool debuggerObservesAllExecution() const {
-    static const unsigned Mask = IsDebuggee | DebuggerObservesAllExecution;
-    return (debugModeBits_ & Mask) == Mask;
-  }
+  bool debuggerObservesAllExecution() const { return false; }
   void updateDebuggerObservesAllExecution() {
     updateDebuggerObservesFlag(DebuggerObservesAllExecution);
   }

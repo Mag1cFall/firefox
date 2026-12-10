@@ -6,6 +6,9 @@
 
 #include "unicode/putil.h"
 #include "unicode/uclean.h"
+#include "unicode/udata.h"
+
+extern "C" const void* mozilla_intl_get_icudata(size_t* out_size);
 #include "unicode/utypes.h"
 #include "unicode/uversion.h"
 
@@ -20,6 +23,14 @@ ICUResult ICU4CLibrary::Initialize() {
 #endif
 
   UErrorCode status = U_ZERO_ERROR;
+#if !MOZ_SYSTEM_ICU
+  if (const void* data = mozilla_intl_get_icudata(nullptr)) {
+    udata_setCommonData(data, &status);
+    if (U_FAILURE(status)) {
+      return ToICUResult(status);
+    }
+  }
+#endif
   u_init(&status);
   return ToICUResult(status);
 }

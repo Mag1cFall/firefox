@@ -47,9 +47,13 @@ with Files("builtin/intl/*"):
 with Files("doc/Debugger/**"):
     BUG_COMPONENT = component_debugger
 
-if not CONFIG["JS_DISABLE_SHELL"]:
+if CONFIG["JS_STANDALONE"]:
     DIRS += [
         "rust",
+    ]
+
+if not CONFIG["JS_DISABLE_SHELL"]:
+    DIRS += [
         "shell",
     ]
 

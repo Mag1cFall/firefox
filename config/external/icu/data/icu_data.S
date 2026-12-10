@@ -3,7 +3,6 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #if defined(_WIN32) && defined(__i386__)
-// Mark the object as SAFESEH-enabled.
 .def @feat.00;
 .scl 3;
 .type 0;
@@ -13,6 +12,9 @@
 #endif
 
 .global ICU_DATA_SYMBOL
+.global ICU_DATA_XZ_SYMBOL
+.global ICU_DATA_XZ_SIZE_SYMBOL
+.global ICU_DATA_RAW_SIZE_SYMBOL
 #if defined(_WIN32)
 .section .rodata, "dr"
 #elif defined(__APPLE__)
@@ -23,10 +25,15 @@
 #else
 .section .rodata
 #endif
-.ascii ICU_DATA_HASH
 .balign 16
 ICU_DATA_SYMBOL:
-.incbin ICU_DATA_FILE
-#ifdef __wasi__
-.size ICU_DATA_SYMBOL, . - ICU_DATA_SYMBOL
-#endif
+.space 16
+.ascii ICU_DATA_HASH
+.balign 16
+ICU_DATA_XZ_SYMBOL:
+.incbin ICU_DATA_XZ_FILE
+.balign 8
+ICU_DATA_XZ_SIZE_SYMBOL:
+.quad ICU_DATA_XZ_SIZE
+ICU_DATA_RAW_SIZE_SYMBOL:
+.quad ICU_DATA_RAW_SIZE

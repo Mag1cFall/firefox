@@ -4135,7 +4135,6 @@ dependencies = [
  "jsrust_shared",
  "mozglue-static",
  "mozilla-central-workspace-hack",
- "wast",
 ]
 
 [[package]]
@@ -4145,6 +4144,7 @@ dependencies = [
  "collator_glue",
  "encoding_c",
  "encoding_c_mem",
+ "encoding_rs",
  "gluesmith",
  "icu_capi",
  "locale_glue",
@@ -4152,6 +4152,7 @@ dependencies = [
  "normalizer_glue",
  "properties_glue",
  "unicode-bidi-ffi",
+ "zlib-rs",
 ]
 
 [[package]]
