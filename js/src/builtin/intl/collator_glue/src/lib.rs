@@ -13,7 +13,62 @@ use icu_collator::options::CaseLevel;
 use icu_collator::options::Strength;
 use icu_collator::preferences::CollationCaseFirst;
 use icu_collator::preferences::CollationNumericOrdering;
-use icu_collator::CollatorBorrowed;
+use icu_collator::Collator;
+use icu_provider::{DataError, DataErrorKind, DataProvider, DataRequest, DataResponse};
+
+struct RootOnlyProvider;
+
+macro_rules! forward_collator {
+    ($marker:ty) => {
+        impl DataProvider<$marker> for RootOnlyProvider {
+            fn load(&self, req: DataRequest) -> Result<DataResponse<$marker>, DataError> {
+                icu_collator::provider::Baked.load(req)
+            }
+        }
+    };
+}
+
+forward_collator!(icu_collator::provider::CollationRootV1);
+forward_collator!(icu_collator::provider::CollationDiacriticsV1);
+forward_collator!(icu_collator::provider::CollationJamoV1);
+forward_collator!(icu_collator::provider::CollationReorderingV1);
+forward_collator!(icu_collator::provider::CollationSpecialPrimariesV1);
+
+impl DataProvider<icu_collator::provider::CollationMetadataV1> for RootOnlyProvider {
+    fn load(
+        &self,
+        _req: DataRequest,
+    ) -> Result<DataResponse<icu_collator::provider::CollationMetadataV1>, DataError> {
+        icu_collator::provider::Baked.load(Default::default())
+    }
+}
+
+impl DataProvider<icu_collator::provider::CollationTailoringV1> for RootOnlyProvider {
+    fn load(
+        &self,
+        _req: DataRequest,
+    ) -> Result<DataResponse<icu_collator::provider::CollationTailoringV1>, DataError> {
+        Err(DataErrorKind::IdentifierNotFound.into_error())
+    }
+}
+
+impl DataProvider<icu_normalizer::provider::NormalizerNfdDataV1> for RootOnlyProvider {
+    fn load(
+        &self,
+        req: DataRequest,
+    ) -> Result<DataResponse<icu_normalizer::provider::NormalizerNfdDataV1>, DataError> {
+        icu_normalizer::provider::Baked.load(req)
+    }
+}
+
+impl DataProvider<icu_normalizer::provider::NormalizerNfdTablesV1> for RootOnlyProvider {
+    fn load(
+        &self,
+        req: DataRequest,
+    ) -> Result<DataResponse<icu_normalizer::provider::NormalizerNfdTablesV1>, DataError> {
+        icu_normalizer::provider::Baked.load(req)
+    }
+}
 use icu_collator::CollatorPreferences;
 use icu_locale_core::subtags::language;
 use icu_locale_core::subtags::script;
@@ -237,7 +292,7 @@ pub unsafe extern "C" fn mozilla_collator_glue_collator_try_new(
     locale: *const c_char,
     locale_len: usize,
     options: crate::CollatorOptions,
-) -> *mut CollatorBorrowed<'static> {
+) -> *mut Collator {
     if locale_len == 0 {
         return core::ptr::null_mut();
     }
@@ -292,7 +347,7 @@ pub unsafe extern "C" fn mozilla_collator_glue_collator_try_new(
     // fails with properly-generated baked data.
     // See https://github.com/unicode-org/icu4x/issues/6634
     Box::into_raw(Box::new(
-        CollatorBorrowed::try_new(prefs, collator_options).unwrap(),
+        Collator::try_new_unstable(&RootOnlyProvider, prefs, collator_options).unwrap(),
     ))
 }
 
@@ -300,7 +355,7 @@ pub unsafe extern "C" fn mozilla_collator_glue_collator_try_new(
 /// `mozilla_collator_glue_collator_try_new`.
 #[no_mangle]
 pub unsafe extern "C" fn mozilla_collator_glue_collator_free(
-    collator: *mut CollatorBorrowed<'static>,
+    collator: *mut Collator,
 ) {
     let _ = Box::from_raw(collator);
 }
@@ -308,9 +363,9 @@ pub unsafe extern "C" fn mozilla_collator_glue_collator_free(
 /// Returns the resolved options of the collator.
 #[no_mangle]
 pub unsafe extern "C" fn mozilla_collator_glue_collator_resolved_options(
-    collator: *const CollatorBorrowed<'static>,
+    collator: *const Collator,
 ) -> CollatorOptions {
-    let resolved = (*collator).resolved_options();
+    let resolved = (*collator).as_borrowed().resolved_options();
 
     CollatorOptions {
         sensitivity: match resolved.strength {
@@ -358,13 +413,13 @@ pub unsafe extern "C" fn mozilla_collator_glue_collator_resolved_options(
 /// be changed on the mozilla::Span side eventually.
 #[no_mangle]
 pub unsafe extern "C" fn mozilla_collator_glue_collator_compare_utf16(
-    collator: *const CollatorBorrowed<'static>,
+    collator: *const Collator,
     left: *const u16,
     left_len: usize,
     right: *const u16,
     right_len: usize,
 ) -> i32 {
-    (*collator).compare_utf16(
+    (*collator).as_borrowed().compare_utf16(
         core::slice::from_raw_parts(left, left_len),
         core::slice::from_raw_parts(right, right_len),
     ) as i32
@@ -379,13 +434,13 @@ pub unsafe extern "C" fn mozilla_collator_glue_collator_compare_utf16(
 /// be changed on the mozilla::Span side eventually.
 #[no_mangle]
 pub unsafe extern "C" fn mozilla_collator_glue_collator_compare_latin1(
-    collator: *const CollatorBorrowed<'static>,
+    collator: *const Collator,
     left: *const u8,
     left_len: usize,
     right: *const u8,
     right_len: usize,
 ) -> i32 {
-    (*collator).compare_latin1(
+    (*collator).as_borrowed().compare_latin1(
         core::slice::from_raw_parts(left, left_len),
         core::slice::from_raw_parts(right, right_len),
     ) as i32
@@ -400,13 +455,13 @@ pub unsafe extern "C" fn mozilla_collator_glue_collator_compare_latin1(
 /// be changed on the mozilla::Span side eventually.
 #[no_mangle]
 pub unsafe extern "C" fn mozilla_collator_glue_collator_compare_latin1_utf16(
-    collator: *const CollatorBorrowed<'static>,
+    collator: *const Collator,
     left: *const u8,
     left_len: usize,
     right: *const u16,
     right_len: usize,
 ) -> i32 {
-    (*collator).compare_latin1_utf16(
+    (*collator).as_borrowed().compare_latin1_utf16(
         core::slice::from_raw_parts(left, left_len),
         core::slice::from_raw_parts(right, right_len),
     ) as i32
@@ -436,47 +491,19 @@ fn get_lang_coll_combinations() -> &'static [LangColl] {
         let mut eor_seen = false;
         #[cfg(debug_assertions)]
         let mut emoji_seen = false;
-        for (loc, collation) in icu_collator::provider::list_locales() {
-            if collation.is_empty() || collation.as_str() == "search" {
-                continue;
+        const PAIRS: &[(&str, &str)] = &[
+            ("ar", "compat"), ("de", "phonebk"), ("es", "trad"), ("fi", "trad"),
+            ("ja", "unihan"), ("ko", "unihan"), ("ln", "phonetic"), ("si", "dict"),
+            ("sv", "trad"), ("zh", "pinyin"), ("zh", "stroke"), ("zh", "unihan"),
+            ("zh", "zhuyin"), ("und", "emoji"), ("und", "eor"),
+        ];
+        for &(l, c) in PAIRS {
+            if l != "und" {
+                set.insert(LangColl::new(
+                    Language::try_from_str(l).unwrap(),
+                    TinyCollationStr::try_from_str(c).unwrap(),
+                ));
             }
-            if loc.language == language!("und") {
-                if let Some(script) = loc.script {
-                    if script == script!("Hani") {
-                        // 402 expects `zh` but ICU4X enumerates `und-Hani`.
-                        set.insert(LangColl::new(language!("zh"), collation));
-                    } else {
-                        debug_assert!(
-                            script == script!("Hant") || script == script!("Hans"),
-                            "Need to update this code to accommodate an ICU4X change!"
-                        );
-                    }
-                } else {
-                    #[cfg(debug_assertions)]
-                    {
-                        if collation.as_str() == "eor" {
-                            eor_seen = true;
-                        } else if collation.as_str() == "emoji" {
-                            emoji_seen = true;
-                        } else {
-                            debug_assert!(
-                                false,
-                                "Need to update this code to accommodate an ICU4X change!"
-                            );
-                        }
-                    }
-                }
-            } else {
-                set.insert(LangColl::new(loc.language, collation));
-            }
-        }
-        #[cfg(debug_assertions)]
-        {
-            debug_assert!(eor_seen, "ICU4X data should be generated with eor enabled");
-            debug_assert!(
-                emoji_seen,
-                "ICU4X data should be generated with emoji enabled"
-            );
         }
         let mut arr: ArrayVec<LangColl, LANG_COLL_COMBINATIONS_SIZE> = set.drain().collect();
         // Reverse-sort to put the case that makes the most sense to specify explicitly,
@@ -539,12 +566,14 @@ fn list_locales() -> LocaleList {
             TinyLocaleStr::try_from_str(loc).expect("additional list should have valid locales"),
         );
     }
-    for (loc, _) in icu_collator::provider::list_locales() {
-        // Root and Chinese modeled as `und` and filled in above instead.
-        if loc.language == language!("und") {
-            continue;
-        }
-        let _ = locales.insert(data_locale_to_tiny(loc));
+    const EXTRA: &[&str] = &[
+        "ar", "bg", "bn", "ca", "cs", "da", "de", "el", "en", "es", "fa", "fi",
+        "fil", "fr", "he", "hi", "hr", "hu", "id", "it", "ja", "ko", "nb", "nl",
+        "no", "pl", "pt", "ro", "ru", "sk", "sl", "sr", "sv", "th", "tr", "uk",
+        "vi", "zh", "zh-Hans", "zh-Hant", "am",
+    ];
+    for loc in EXTRA {
+        let _ = locales.insert(TinyLocaleStr::try_from_str(loc).unwrap());
     }
     LocaleList {
         vec: locales.iter().copied().collect(),

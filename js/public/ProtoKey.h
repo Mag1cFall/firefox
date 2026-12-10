@@ -134,19 +134,18 @@
   REAL(AsyncFunction, CLASP(AsyncFunction))                                  \
   REAL(GeneratorFunction, CLASP(GeneratorFunction))                          \
   REAL(AsyncGeneratorFunction, CLASP(AsyncGeneratorFunction))                \
-  REAL(WebAssembly, OCLASP(WasmNamespace))                                   \
-  REAL(WasmModule, OCLASP(WasmModule))                                       \
-  REAL_IF_WASM_COMPONENTS(WasmComponent, OCLASP(WasmComponent))              \
-  REAL_IF_WASM_COMPONENTS(WasmComponentInstance,                             \
-                          OCLASP(WasmComponentInstance))                     \
-  REAL(WasmInstance, OCLASP(WasmInstance))                                   \
-  REAL(WasmMemory, OCLASP(WasmMemory))                                       \
-  REAL(WasmTable, OCLASP(WasmTable))                                         \
-  REAL(WasmGlobal, OCLASP(WasmGlobal))                                       \
-  REAL(WasmTag, OCLASP(WasmTag))                                             \
-  REAL_IF_WASM_TYPE(WasmFunction, CLASP(WasmFunction))                       \
-  REAL_IF_WASM_JSPI(WasmSuspending, OCLASP(WasmSuspending))                  \
-  REAL(WasmException, OCLASP(WasmException))                                 \
+  IMAGINARY(WebAssembly, dummy)                                              \
+  IMAGINARY(WasmModule, dummy)                                               \
+  IMAGINARY(WasmComponent, dummy)                                            \
+  IMAGINARY(WasmComponentInstance, dummy)                                    \
+  IMAGINARY(WasmInstance, dummy)                                             \
+  IMAGINARY(WasmMemory, dummy)                                               \
+  IMAGINARY(WasmTable, dummy)                                                \
+  IMAGINARY(WasmGlobal, dummy)                                               \
+  IMAGINARY(WasmTag, dummy)                                                  \
+  IMAGINARY(WasmFunction, dummy)                                             \
+  IMAGINARY(WasmSuspending, dummy)                                           \
+  IMAGINARY(WasmException, dummy)                                            \
   REAL(FinalizationRegistry, OCLASP(FinalizationRegistry))                   \
   REAL(WeakRef, OCLASP(WeakRef))                                             \
   REAL(Iterator, OCLASP(Iterator))                                           \
@@ -154,16 +153,16 @@
   REAL(AbstractModuleSource, &js::AbstractModuleSourceObject::class_)        \
   REAL(DisposableStack, OCLASP(DisposableStack))                             \
   REAL(AsyncDisposableStack, OCLASP(AsyncDisposableStack))                   \
-  REAL_IF_INTL(Temporal, OCLASP(temporal::Temporal))                         \
-  REAL_IF_INTL(Duration, OCLASP(temporal::Duration))                         \
-  REAL_IF_INTL(Instant, OCLASP(temporal::Instant))                           \
-  REAL_IF_INTL(PlainDate, OCLASP(temporal::PlainDate))                       \
-  REAL_IF_INTL(PlainDateTime, OCLASP(temporal::PlainDateTime))               \
-  REAL_IF_INTL(PlainMonthDay, OCLASP(temporal::PlainMonthDay))               \
-  REAL_IF_INTL(PlainYearMonth, OCLASP(temporal::PlainYearMonth))             \
-  REAL_IF_INTL(PlainTime, OCLASP(temporal::PlainTime))                       \
-  REAL_IF_INTL(TemporalNow, OCLASP(temporal::TemporalNow))                   \
-  REAL_IF_INTL(ZonedDateTime, OCLASP(temporal::ZonedDateTime))
+  IMAGINARY(Temporal, dummy)                                                 \
+  IMAGINARY(Duration, dummy)                                                 \
+  IMAGINARY(Instant, dummy)                                                  \
+  IMAGINARY(PlainDate, dummy)                                                \
+  IMAGINARY(PlainDateTime, dummy)                                            \
+  IMAGINARY(PlainMonthDay, dummy)                                            \
+  IMAGINARY(PlainYearMonth, dummy)                                           \
+  IMAGINARY(PlainTime, dummy)                                                \
+  IMAGINARY(TemporalNow, dummy)                                              \
+  IMAGINARY(ZonedDateTime, dummy)
 // DO NOT ADD CONDITIONAL ENTRIES TO THIS LIST! (As in, do not add entries
 // guarded by #ifdef.) It will break binary compatibility. Instead, create an
 // IF_<feature> macro and add it to the parameter list below and add a

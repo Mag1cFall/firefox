@@ -263,7 +263,7 @@ default-features = false
 
 [dependencies.icu_segmenter]
 version = "~2.1.1"
-features = ["auto"]
+features = []
 optional = true
 default-features = false
 

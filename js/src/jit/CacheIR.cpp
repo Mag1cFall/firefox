@@ -2179,15 +2179,11 @@ const JSClass* js::jit::ClassFor(GuardClassKind kind) {
       return &DateObject::class_;
 #ifdef JS_HAS_INTL_API
     case GuardClassKind::Duration:
-      return &temporal::DurationObject::class_;
     case GuardClassKind::PlainTime:
-      return &temporal::PlainTimeObject::class_;
     case GuardClassKind::PlainDateTime:
-      return &temporal::PlainDateTimeObject::class_;
     case GuardClassKind::Instant:
-      return &temporal::InstantObject::class_;
     case GuardClassKind::ZonedDateTime:
-      return &temporal::ZonedDateTimeObject::class_;
+      MOZ_CRASH("Temporal disabled");
 #else
     case GuardClassKind::Duration:
     case GuardClassKind::PlainTime:
@@ -7767,6 +7763,9 @@ static JitCode* GetOrCreateRegExpStub(JSContext* cx, InlinableNative native) {
     cx->recoverFromResourceExhaustion();
     return nullptr;
   }
+  if (!GlobalObject::shouldCacheArrayShape(cx, cx->global())) {
+    return nullptr;
+  }
   JitZone::StubKind kind;
   switch (native) {
     case InlinableNative::IntrinsicRegExpBuiltinExecForTest:
@@ -11221,7 +11220,8 @@ AttachDecision InlinableNativeIRGenerator::tryAttachDateConstructor() {
 
 AttachDecision InlinableNativeIRGenerator::tryAttachDurationGet(
     DurationComponent component) {
-#ifdef JS_HAS_INTL_API
+  return AttachDecision::NoAction;
+#if 0
   // Ensure |this| is a DurationObject.
   if (!thisval_.isObject() ||
       !thisval_.toObject().is<temporal::DurationObject>()) {
@@ -11305,7 +11305,8 @@ AttachDecision InlinableNativeIRGenerator::tryAttachDurationGet(
 AttachDecision InlinableNativeIRGenerator::tryAttachTemporalTimeGet(
     InlinableNative native, TemporalTimeObject objectType,
     PackedTimeComponent component) {
-#ifdef JS_HAS_INTL_API
+  return AttachDecision::NoAction;
+#if 0
   if (!thisval_.isObject()) {
     return AttachDecision::NoAction;
   }
@@ -11392,7 +11393,8 @@ AttachDecision InlinableNativeIRGenerator::tryAttachTemporalTimeGet(
 
 AttachDecision InlinableNativeIRGenerator::tryAttachEpochMilliseconds(
     TemporalEpochObject objectType) {
-#ifdef JS_HAS_INTL_API
+  return AttachDecision::NoAction;
+#if 0
   if (!thisval_.isObject()) {
     return AttachDecision::NoAction;
   }

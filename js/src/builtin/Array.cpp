@@ -5403,7 +5403,9 @@ SharedShape* GlobalObject::createArrayShapeWithDefaultProto(JSContext* cx) {
     return nullptr;
   }
 
-  cx->global()->data().arrayShapeWithDefaultProto.init(shape);
+  if (GlobalObject::shouldCacheArrayShape(cx, cx->global())) {
+    cx->global()->data().arrayShapeWithDefaultProto = shape;
+  }
   return shape;
 }
 

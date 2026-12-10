@@ -6,6 +6,8 @@ rust-version.workspace = true
 
 [dependencies]
 icu_collator = { version = "2.1.1", features = ["latin1", "compiled_data", "unstable"] }
+icu_normalizer = { version = "2.1.1", features = ["compiled_data"] }
+icu_provider = "2.1.1" 
 icu_locale_core = "2.1.1"
 tinystr = { version = "0.8.0", default-features = false }
 arraystring = "0.3.0"

@@ -71,7 +71,7 @@ pub mod ffi {
         #[cfg(feature = "compiled_data")]
         pub fn create_auto() -> Box<WordSegmenter> {
             Box::new(WordSegmenter(
-                icu_segmenter::WordSegmenter::new_auto(Default::default()).static_to_owned(),
+                icu_segmenter::WordSegmenter::new_for_non_complex_scripts(Default::default()).static_to_owned(),
             ))
         }
 
@@ -88,7 +88,7 @@ pub mod ffi {
             locale: &Locale,
         ) -> Result<Box<WordSegmenter>, DataError> {
             Ok(Box::new(WordSegmenter(
-                icu_segmenter::WordSegmenter::try_new_auto(locale.into())?,
+                icu_segmenter::WordSegmenter::try_new_for_non_complex_scripts(locale.into())?,
             )))
         }
 
@@ -122,7 +122,7 @@ pub mod ffi {
         #[cfg(feature = "compiled_data")]
         pub fn create_lstm() -> Box<WordSegmenter> {
             Box::new(WordSegmenter(
-                icu_segmenter::WordSegmenter::new_lstm(Default::default()).static_to_owned(),
+                icu_segmenter::WordSegmenter::new_for_non_complex_scripts(Default::default()).static_to_owned(),
             ))
         }
 
@@ -138,7 +138,7 @@ pub mod ffi {
             locale: &Locale,
         ) -> Result<Box<WordSegmenter>, DataError> {
             Ok(Box::new(WordSegmenter(
-                icu_segmenter::WordSegmenter::try_new_lstm(locale.into())?,
+                icu_segmenter::WordSegmenter::try_new_for_non_complex_scripts(locale.into())?,
             )))
         }
 
@@ -172,7 +172,7 @@ pub mod ffi {
         #[cfg(feature = "compiled_data")]
         pub fn create_dictionary() -> Box<WordSegmenter> {
             Box::new(WordSegmenter(
-                icu_segmenter::WordSegmenter::new_dictionary(Default::default()).static_to_owned(),
+                icu_segmenter::WordSegmenter::new_for_non_complex_scripts(Default::default()).static_to_owned(),
             ))
         }
 
@@ -188,7 +188,7 @@ pub mod ffi {
             locale: &Locale,
         ) -> Result<Box<WordSegmenter>, DataError> {
             Ok(Box::new(WordSegmenter(
-                icu_segmenter::WordSegmenter::try_new_dictionary(locale.into())?,
+                icu_segmenter::WordSegmenter::try_new_for_non_complex_scripts(locale.into())?,
             )))
         }
 

@@ -141,8 +141,7 @@ pub mod unstable {
     pub mod script;
     #[cfg(feature = "segmenter")]
     pub mod segmenter_grapheme;
-    #[cfg(feature = "segmenter")]
-    pub mod segmenter_line;
+
     #[cfg(feature = "segmenter")]
     pub mod segmenter_sentence;
     #[cfg(feature = "segmenter")]

@@ -38,7 +38,6 @@ EXPORTS.mozilla.intl = [
 ]
 
 UNIFIED_SOURCES += [
-    "src/Bidi.cpp",
     "src/BidiEmbeddingLevel.cpp",
     "src/Calendar.cpp",
     "src/Currency.cpp",

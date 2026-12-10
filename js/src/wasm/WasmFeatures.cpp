@@ -241,6 +241,7 @@ bool wasm::ThreadsAvailable(JSContext* cx) {
 }
 
 bool wasm::HasPlatformSupport() {
+  return false;
   if constexpr (std::endian::native != std::endian::little) {
     return false;
   }
@@ -272,6 +273,7 @@ bool wasm::HasPlatformSupport() {
 }
 
 bool wasm::HasSupport(JSContext* cx) {
+  return false;
   // If the general wasm pref is on, it's on for everything.
   bool prefEnabled = cx->options().wasm();
   // If the general pref is off, check trusted principals.
@@ -311,4 +313,32 @@ bool wasm::CodeCachingAvailable(JSContext* cx) {
   // CompileAndSerialize(), below.
   return StreamingCompilationAvailable(cx) && IonAvailable(cx);
 #endif
+}
+
+bool js::wasm::BaselinePlatformSupport() { return false; }
+
+bool js::wasm::BaselineCompileFunctions(const CodeMetadata& codeMeta,
+                                        const CompilerEnvironment& compilerEnv,
+                                        LifoAlloc& lifo,
+                                        const FuncCompileInputVector& inputs,
+                                        CompiledCode* code, UniqueChars* error) {
+  return false;
+}
+
+bool js::wasm::IonPlatformSupport() { return false; }
+
+bool js::wasm::IonCompileFunctions(const CodeMetadata& codeMeta,
+                                   const CodeTailMetadata* codeTailMeta,
+                                   const CompilerEnvironment& compilerEnv,
+                                   LifoAlloc& lifo,
+                                   const FuncCompileInputVector& inputs,
+                                   CompiledCode* code, UniqueChars* error) {
+  return false;
+}
+
+bool js::wasm::IonDumpFunction(const CompilerEnvironment& compilerEnv,
+                               const CodeMetadata& codeMeta,
+                               const FuncCompileInput& func,
+                               GenericPrinter& out, UniqueChars* error) {
+  return false;
 }

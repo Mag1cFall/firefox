@@ -100,7 +100,7 @@
     /* capitalized name   */ JSPromiseIntegration,                      \
     /* lower case name    */ jsPromiseIntegration,                      \
     /* compile predicate  */ WASM_JSPI_ENABLED,                         \
-    /* compiler predicate */ IonPlatformSupport(),                      \
+    /* compiler predicate */ BaselinePlatformSupport(),                 \
     /* flag predicate     */ true,                                      \
     /* flag force enable  */ false,                                     \
     /* preference name    */ js_promise_integration)                    \
@@ -108,7 +108,7 @@
     /* capitalized name   */ StackSwitching,                            \
     /* lower case name    */ stackSwitching,                            \
     /* compile predicate  */ WASM_JSPI_ENABLED,                         \
-    /* compiler predicate */ IonPlatformSupport(),                      \
+    /* compiler predicate */ BaselinePlatformSupport(),                 \
     /* flag predicate     */ true,                                      \
     /* flag force enable  */ false,                                     \
     /* preference name    */ stack_switching)                           \
