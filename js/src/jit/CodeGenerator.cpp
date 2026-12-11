@@ -3037,6 +3037,7 @@ static JitCode* GenerateRegExpMatchStubShared(JSContext* cx,
                     RegExpRealm::offsetOfNormalMatchResultShape();
     masm.loadGlobalObjectData(temp3);
     masm.loadPtr(Address(temp3, offset), temp3);
+    masm.branchPtr(Assembler::Equal, temp3, ImmWord(0), &oolEntry);
 
     auto emitAllocObject = [&](size_t elementCapacity) {
       gc::AllocKind kind = GuessArrayGCKind(elementCapacity);

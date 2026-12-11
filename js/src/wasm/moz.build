@@ -34,7 +34,6 @@ UNIFIED_SOURCES += [
     "WasmGenerator.cpp",
     "WasmInitExpr.cpp",
     "WasmInstance.cpp",
-    "WasmIonCompile.cpp",
     "WasmJS.cpp",
     "WasmLog.cpp",
     "WasmMemory.cpp",

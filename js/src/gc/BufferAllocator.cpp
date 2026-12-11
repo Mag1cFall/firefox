@@ -2642,7 +2642,7 @@ void BufferAllocator::recommitRegion(FreeRegion* region) {
   // The end of the region should be committed as it holds FreeRegion |region|.
   MOZ_ASSERT(!chunk->decommittedPages.ref()[endPage]);
 
-  MarkPagesInUseSoft(reinterpret_cast<void*>(startAddr), endAddr - startAddr);
+  MOZ_RELEASE_ASSERT(MarkPagesInUseHard(reinterpret_cast<void*>(startAddr), endAddr - startAddr));
   for (size_t i = startPage; i != endPage; i++) {
     chunk->decommittedPages.ref()[i] = false;
   }
@@ -2735,7 +2735,9 @@ bool BufferAllocator::allocNewChunk(bool nurseryOwned, bool inGC) {
   // Ensure all memory is initially committed.
   if (!baseChunk->decommittedPages.IsEmpty()) {
     MOZ_ASSERT(DecommitEnabled());
-    MarkPagesInUseSoft(baseChunk, ChunkSize);
+    if (!MarkPagesInUseHard(baseChunk, ChunkSize)) {
+      return false;
+    }
   }
 
   // Unpoison past the ChunkBase header.
@@ -2855,6 +2857,9 @@ bool BufferAllocator::sweepChunk(BufferChunk* chunk, SweepKind sweepKind,
     MOZ_ASSERT(totalChunkCount != 0);
     totalChunkCount--;
     bool allMemoryCommitted = chunk->decommittedPages.ref().IsEmpty();
+    if (!allMemoryCommitted) {
+      MOZ_RELEASE_ASSERT(MarkPagesInUseHard(chunk, ChunkSize));
+    }
     chunk->~BufferChunk();
     ArenaChunk* tenuredChunk = ArenaChunk::init(chunk, gc, allMemoryCommitted);
     AutoLockGC gcLock(gc);
@@ -2906,7 +2911,7 @@ void BufferChunk::addSweptRegion(uintptr_t freeStart, uintptr_t freeEnd,
   size_t endPage = decommitEnd / PageSize;
   if (shouldDecommit && decommitEnd > decommitStart) {
     void* ptr = reinterpret_cast<void*>(decommitStart + uintptr_t(this));
-    MarkPagesUnusedSoft(ptr, decommitEnd - decommitStart);
+    MarkPagesUnusedHard(ptr, decommitEnd - decommitStart);
     size_t startPage = decommitStart / PageSize;
     for (size_t i = startPage; i != endPage; i++) {
       decommittedPages.ref()[i] = true;
