@@ -144,15 +144,18 @@ mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-opt-@CONFIG_GUESS@
 $ export PATH="$PATH:~/.mozbuild/android-sdk-linux/platform-tools"
 ```
 
-- Create a typical `mozconfig` file for compiling SpiderMonkey, as outlined in
-  the {ref}`mozconfig` documentation, and include the following
-  line:
+- Use the checked-in optimized JS-only configuration at
+  `js/src/mozconfigs/android-aarch64`, or copy it and customize it as needed.
+  It targets Android API 26 and uses a dedicated object directory. To point it
+  at a non-default NDK, set `ANDROID_NDK_HOME` to that NDK's path and
+  `MOZ_ANDROID_NDK_VERSION` to the version reported by `source.properties`
+  (for example, `r31`). The default remains Firefox's pinned NDK version.
+  Ensure `cbindgen` is available on `PATH` (or set `CBINDGEN` to its executable).
 
 ```console
-$ ac_add_options --target=aarch64-linux-android
+$ export MOZCONFIG="$PWD/js/src/mozconfigs/android-aarch64"
+$ ./mach build
 ```
-
-- Then compile as usual with `mach build` with this `MOZCONFIG` file.
 
 The compiled shell can be installed to `/data/local/tmp` on the device
 using `./mach install`.

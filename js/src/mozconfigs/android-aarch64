@@ -1,0 +1,32 @@
+# Standalone optimized SpiderMonkey build for Android arm64.
+MOZ_ANDROID_NDK_VERSION="${MOZ_ANDROID_NDK_VERSION:-r30}"
+export MOZ_ANDROID_NDK_VERSION
+ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$HOME/.mozbuild/android-ndk-$MOZ_ANDROID_NDK_VERSION}"
+export ANDROID_NDK_HOME
+
+case "$(uname -s):$(uname -m)" in
+  Linux:aarch64|Linux:arm64) ANDROID_NDK_HOST=linux-arm64 ;;
+  Linux:x86_64|Linux:amd64) ANDROID_NDK_HOST=linux-x86_64 ;;
+  Darwin:arm64|Darwin:aarch64) ANDROID_NDK_HOST=darwin-arm64 ;;
+  Darwin:x86_64) ANDROID_NDK_HOST=darwin-x86_64 ;;
+  *) echo "Unsupported host for Android NDK: $(uname -s) $(uname -m)" >&2; return 1 ;;
+esac
+
+ANDROID_TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$ANDROID_NDK_HOST"
+export PATH="$ANDROID_TOOLCHAIN/bin:$PATH"
+export CC="$ANDROID_TOOLCHAIN/bin/aarch64-linux-android26-clang"
+export CXX="$ANDROID_TOOLCHAIN/bin/aarch64-linux-android26-clang++"
+export HOST_CC="${HOST_CC:-cc}"
+export HOST_CXX="${HOST_CXX:-c++}"
+
+ac_add_options --enable-project=js
+ac_add_options --target=aarch64-linux-android
+ac_add_options --with-android-version=26
+ac_add_options --enable-optimize
+ac_add_options --disable-debug
+ac_add_options --disable-tests
+
+ac_add_options --with-android-ndk="$ANDROID_NDK_HOME"
+
+# Keep this build separate from desktop and full Firefox object directories.
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-android-aarch64-js
